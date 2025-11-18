@@ -1,0 +1,255 @@
+{
+  "project": {
+    "name": "contract-risk-analysis-service",
+    "display_name": "合同风险分析服务",
+    "language": "python",
+    "framework": "fastapi",
+    "description": "用于对合同进行担保条款分析、违约风险评估"
+  },
+  "modules": [
+    {
+      "name": "contract_parsing",
+      "description": "合同解析模块"
+    },
+    {
+      "name": "guarantee_analysis",
+      "description": "担保分析模块"
+    },
+    {
+      "name": "risk_scoring",
+      "description": "风险评分模块"
+    }
+  ],
+  "apis": [
+    {
+      "name": "analyze_contract",
+      "description": "分析合同担保条款",
+      "module": "guarantee_analysis",
+      "method": "POST",
+      "path": "/contracts/analyze",
+      "request": {
+        "fields": [
+          {
+            "name": "contract_id",
+            "type": "string",
+            "description": "合同ID",
+            "required": true
+          },
+          {
+            "name": "content",
+            "type": "string",
+            "description": "合同全文",
+            "required": true
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "clauses",
+            "type": "list",
+            "description": "担保条款列表",
+            "required": true
+          },
+          {
+            "name": "summary",
+            "type": "string",
+            "description": "分析摘要",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "get_risk_score",
+      "description": "查询合同风险评分",
+      "module": "risk_scoring",
+      "method": "GET",
+      "path": "/contracts/{contract_id}/risk-score",
+      "response": {
+        "fields": [
+          {
+            "name": "score",
+            "type": "float",
+            "description": "风险分数",
+            "required": true
+          },
+          {
+            "name": "level",
+            "type": "string",
+            "description": "风险等级",
+            "required": true
+          },
+          {
+            "name": "factors",
+            "type": "list",
+            "description": "风险因素列表",
+            "required": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "create_contract",
+      "description": "提交合同进行分析",
+      "module": "contract_parsing",
+      "method": "POST",
+      "path": "/contracts",
+      "request": {
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "description": "合同标题",
+            "required": true
+          },
+          {
+            "name": "content",
+            "type": "string",
+            "description": "合同内容",
+            "required": true
+          },
+          {
+            "name": "signed_at",
+            "type": "string",
+            "description": "签署日期",
+            "required": true
+          }
+        ]
+      },
+      "response": {
+        "fields": [
+          {
+            "name": "id",
+            "type": "string",
+            "description": "合同ID",
+            "required": true
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "description": "处理状态",
+            "required": true
+          }
+        ]
+      }
+    }
+  ],
+  "entities": [
+    {
+      "name": "Contract",
+      "description": "合同实体",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "合同ID",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "合同标题",
+          "required": true
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "description": "合同内容",
+          "required": true
+        },
+        {
+          "name": "signed_at",
+          "type": "datetime",
+          "description": "签署时间",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "处理状态",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "GuaranteeClause",
+      "description": "担保条款实体",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string",
+          "description": "条款ID",
+          "required": true
+        },
+        {
+          "name": "contract_id",
+          "type": "string",
+          "description": "关联的合同ID",
+          "required": true
+        },
+        {
+          "name": "clause_type",
+          "type": "string",
+          "description": "条款类型",
+          "required": true
+        },
+        {
+          "name": "content",
+          "type": "string",
+          "description": "条款内容",
+          "required": true
+        },
+        {
+          "name": "risk_level",
+          "type": "string",
+          "description": "风险等级",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "RiskScore",
+      "description": "风险评分实体",
+      "fields": [
+        {
+          "name": "contract_id",
+          "type": "string",
+          "description": "合同ID",
+          "required": true
+        },
+        {
+          "name": "score",
+          "type": "float",
+          "description": "风险分数",
+          "required": true
+        },
+        {
+          "name": "level",
+          "type": "string",
+          "description": "风险等级",
+          "required": true
+        },
+        {
+          "name": "factors",
+          "type": "list",
+          "description": "风险因素",
+          "required": true
+        },
+        {
+          "name": "created_at",
+          "type": "datetime",
+          "description": "评估时间",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "conventions": {
+    "api_style": "rest",
+    "error_wrapper": "standard_result",
+    "logging": "json_structured",
+    "test_framework": "pytest"
+  }
+}
+
